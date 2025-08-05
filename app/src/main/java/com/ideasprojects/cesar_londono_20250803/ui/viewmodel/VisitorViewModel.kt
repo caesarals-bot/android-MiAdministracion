@@ -1,0 +1,31 @@
+package com.ideasprojects.cesar_londono_20250803.ui.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.ideasprojects.cesar_londono_20250803.data.local.VisitorDao
+import com.ideasprojects.cesar_londono_20250803.data.model.Visitor
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class VisitorViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val visitorDao = VisitorDao(application)
+
+    private val _visitors = MutableStateFlow<List<Visitor>>(emptyList())
+    val visitors: StateFlow<List<Visitor>> = _visitors
+
+    fun loadVisitors() {
+        viewModelScope.launch {
+            _visitors.value = visitorDao.getAllVisitors()
+        }
+    }
+
+    fun addVisitor(visitor: Visitor) {
+        viewModelScope.launch {
+            visitorDao.addVisitor(visitor)
+            loadVisitors() // Refresh the list
+        }
+    }
+}
