@@ -26,8 +26,8 @@ import com.ideasprojects.cesar_londono_20250803.ui.theme.Cesar_londono_20250803T
 fun VisitorItem(
     visitor: Visitor,
     buildingName: String,
-    onMarkExit: (Long) -> Unit = {},
-    onEditExit: (Long, String?) -> Unit = {}
+    onMarkExit: (Long) -> Unit = { _ -> },
+    onEditExit: (Long, String?) -> Unit = { _, _ -> }
 ) {
     Card(
         modifier = Modifier
@@ -153,7 +153,7 @@ fun VisitorItemPreview() {
                     department = "Departamento 1"
                 ),
                 buildingName = "Torres del Parque",
-                onMarkExit = {},
+                onMarkExit = { _ -> },
                 onEditExit = { _, _ -> }
             )
             
@@ -171,7 +171,7 @@ fun VisitorItemPreview() {
                     department = "Departamento 2"
                 ),
                 buildingName = "Condominio Las Brisas",
-                onMarkExit = {},
+                onMarkExit = { _ -> },
                 onEditExit = { _, _ -> }
             )
         }
