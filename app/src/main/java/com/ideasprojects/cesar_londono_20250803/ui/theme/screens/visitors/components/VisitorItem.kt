@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,7 +25,8 @@ import com.ideasprojects.cesar_londono_20250803.ui.theme.Cesar_londono_20250803T
 @Composable
 fun VisitorItem(
     visitor: Visitor,
-    buildingName: String
+    buildingName: String,
+    onMarkExit: (Long) -> Unit = {}
 ) {
     Card(
         modifier = Modifier
@@ -31,40 +35,69 @@ fun VisitorItem(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row {
-                Text(
-                    text = "${visitor.name} ${visitor.lastName}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = if (visitor.exitDate != null) "Salió" else "En visita",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (visitor.exitDate != null) 
-                        MaterialTheme.colorScheme.outline 
-                    else 
-                        MaterialTheme.colorScheme.primary
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "${visitor.name} ${visitor.lastName}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    
+                    Spacer(modifier = Modifier.height(4.dp))
+                    
+                    Text(
+                        text = "RUT: ${visitor.rut}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    
+                    Spacer(modifier = Modifier.height(2.dp))
+                    
+                    Text(
+                        text = "Edificio: $buildingName",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    
+                    Spacer(modifier = Modifier.height(2.dp))
+                    
+                    Text(
+                        text = "Departamento: ${visitor.department}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                
+                // Status and exit button
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = if (visitor.exitDate != null) "Salió" else "En visita",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (visitor.exitDate != null) 
+                            MaterialTheme.colorScheme.outline 
+                        else 
+                            MaterialTheme.colorScheme.primary
+                    )
+                    
+                    if (visitor.exitDate == null) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Button(
+                            onClick = { onMarkExit(visitor.id) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondary
+                            ),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text(
+                                text = "Marcar Salida",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
             }
             
-            Spacer(modifier = Modifier.height(4.dp))
-            
-            Text(
-                text = "RUT: ${visitor.rut}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            Spacer(modifier = Modifier.height(2.dp))
-            
-            Text(
-                text = "Edificio: $buildingName",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             
             Row {
                 Text(
@@ -99,9 +132,11 @@ fun VisitorItemPreview() {
                     lastName = "Pérez",
                     buildingId = 1,
                     entryDate = "2025-01-05 10:30",
-                    exitDate = null
+                    exitDate = null,
+                    department = "Departamento 1"
                 ),
-                buildingName = "Torres del Parque"
+                buildingName = "Torres del Parque",
+                onMarkExit = {}
             )
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -114,9 +149,11 @@ fun VisitorItemPreview() {
                     lastName = "González",
                     buildingId = 1,
                     entryDate = "2025-01-05 09:15",
-                    exitDate = "2025-01-05 11:45"
+                    exitDate = "2025-01-05 11:45",
+                    department = "Departamento 2"
                 ),
-                buildingName = "Condominio Las Brisas"
+                buildingName = "Condominio Las Brisas",
+                onMarkExit = {}
             )
         }
     }

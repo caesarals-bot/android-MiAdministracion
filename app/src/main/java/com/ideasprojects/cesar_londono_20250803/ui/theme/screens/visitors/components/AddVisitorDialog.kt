@@ -1,9 +1,13 @@
 package com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
@@ -12,13 +16,13 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ideasprojects.cesar_londono_20250803.data.model.Building
 import com.ideasprojects.cesar_londono_20250803.data.model.Visitor
@@ -31,30 +35,32 @@ import java.util.Locale
 @Composable
 fun AddVisitorDialog(
     buildings: List<Building>,
+    preselectedBuildingId: Long? = null, 
     onDismiss: () -> Unit,
     onConfirm: (Visitor) -> Unit
 ) {
     var rut by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
-    var selectedBuilding by remember { mutableStateOf<Building?>(null) }
-    var expanded by remember { mutableStateOf(false) }
-
-    // Generate current date and time
-    val currentDateTime = remember {
-        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+    var department by remember { mutableStateOf("") } 
+    var selectedBuilding by remember { 
+        mutableStateOf(
+            preselectedBuildingId?.let { id -> 
+                buildings.find { it.id == id } 
+            } ?: buildings.firstOrNull()
+        ) 
     }
+    var expanded by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Registrar Nuevo Visitante") },
+        title = { Text("Registrar Visitante") },
         text = {
             Column {
                 OutlinedTextField(
                     value = rut,
                     onValueChange = { rut = it },
                     label = { Text("RUT") },
-                    placeholder = { Text("12.345.678-9") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 
@@ -78,7 +84,15 @@ fun AddVisitorDialog(
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 
-                // Building selector dropdown
+                OutlinedTextField(
+                    value = department,
+                    onValueChange = { department = it },
+                    label = { Text("Departamento/Casa") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { expanded = !expanded },
@@ -88,9 +102,8 @@ fun AddVisitorDialog(
                         value = selectedBuilding?.name ?: "",
                         onValueChange = { },
                         readOnly = true,
-                        label = { Text("Edificio a visitar") },
+                        label = { Text("Edificio") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                         modifier = Modifier
                             .menuAnchor()
                             .fillMaxWidth()
@@ -111,39 +124,32 @@ fun AddVisitorDialog(
                         }
                     }
                 }
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                OutlinedTextField(
-                    value = currentDateTime,
-                    onValueChange = { },
-                    label = { Text("Fecha y hora de entrada") },
-                    readOnly = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         },
         confirmButton = {
             Button(
                 onClick = {
-                    if (rut.isNotBlank() && name.isNotBlank() && lastName.isNotBlank() && selectedBuilding != null) {
+                    selectedBuilding?.let { building ->
+                        val currentDateTime = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
                         val visitor = Visitor(
                             rut = rut,
                             name = name,
                             lastName = lastName,
-                            buildingId = selectedBuilding!!.id,
-                            entryDate = currentDateTime,
-                            exitDate = null
+                            buildingId = building.id,
+                            department = department,
+                            entryDate = currentDateTime
                         )
                         onConfirm(visitor)
                     }
-                }
+                },
+                enabled = rut.isNotBlank() && name.isNotBlank() && lastName.isNotBlank() && 
+                         department.isNotBlank() && selectedBuilding != null
             ) {
                 Text("Registrar")
             }
         },
         dismissButton = {
-            Button(onClick = onDismiss) {
+            TextButton(onClick = onDismiss) {
                 Text("Cancelar")
             }
         }

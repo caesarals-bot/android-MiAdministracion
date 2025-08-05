@@ -8,6 +8,9 @@ import com.ideasprojects.cesar_londono_20250803.data.model.Visitor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class VisitorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -25,6 +28,14 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
     fun addVisitor(visitor: Visitor) {
         viewModelScope.launch {
             visitorDao.addVisitor(visitor)
+            loadVisitors() // Refresh the list
+        }
+    }
+
+    fun markVisitorExit(visitorId: Long) {
+        viewModelScope.launch {
+            val currentDateTime = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+            visitorDao.updateVisitorExitDate(visitorId, currentDateTime)
             loadVisitors() // Refresh the list
         }
     }

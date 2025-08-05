@@ -7,8 +7,8 @@ import android.database.sqlite.SQLiteOpenHelper
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
-        private const val DATABASE_VERSION = 1
-        private const val DATABASE_NAME = "Administration.db"
+        private const val DATABASE_NAME = "VisitorManagement.db"
+        private const val DATABASE_VERSION = 2 // Incrementamos la versión para migración
 
         // Table Names
         const val TABLE_BUILDINGS = "buildings"
@@ -26,6 +26,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         const val KEY_VISITOR_NAME = "name"
         const val KEY_VISITOR_LAST_NAME = "last_name"
         const val KEY_VISITOR_BUILDING_ID = "building_id"
+        const val KEY_VISITOR_DEPARTMENT = "department"
         const val KEY_VISITOR_ENTRY_DATE = "entry_date"
         const val KEY_VISITOR_EXIT_DATE = "exit_date"
 
@@ -38,7 +39,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
                 + TABLE_VISITORS + "(" + KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT,"
                 + KEY_VISITOR_RUT + " TEXT," + KEY_VISITOR_NAME + " TEXT,"
                 + KEY_VISITOR_LAST_NAME + " TEXT," + KEY_VISITOR_BUILDING_ID + " INTEGER,"
-                + KEY_VISITOR_ENTRY_DATE + " TEXT," + KEY_VISITOR_EXIT_DATE + " TEXT)")
+                + KEY_VISITOR_DEPARTMENT + " TEXT," + KEY_VISITOR_ENTRY_DATE + " TEXT," + KEY_VISITOR_EXIT_DATE + " TEXT)")
     }
 
     override fun onCreate(db: SQLiteDatabase?) {
@@ -47,11 +48,16 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
     }
 
     override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
-        // On upgrade drop older tables
-        db?.execSQL("DROP TABLE IF EXISTS $TABLE_BUILDINGS")
-        db?.execSQL("DROP TABLE IF EXISTS $TABLE_VISITORS")
-
-        // create new tables
-        onCreate(db)
+        when (oldVersion) {
+            1 -> {
+                // Migración de versión 1 a 2: añadir columna department
+                try {
+                    db?.execSQL("ALTER TABLE $TABLE_VISITORS ADD COLUMN $KEY_VISITOR_DEPARTMENT TEXT DEFAULT ''")
+                } catch (e: Exception) {
+                    // Si la columna ya existe, no hacer nada
+                    e.printStackTrace()
+                }
+            }
+        }
     }
 }

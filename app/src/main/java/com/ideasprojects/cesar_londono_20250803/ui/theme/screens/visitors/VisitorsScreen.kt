@@ -75,7 +75,13 @@ fun VisitorsScreen(
             if (visitors.isEmpty()) {
                 EmptyVisitorsState()
             } else {
-                VisitorsList(visitors = visitors, buildings = buildings)
+                VisitorsList(
+                    visitors = visitors, 
+                    buildings = buildings,
+                    onMarkExit = { visitorId ->
+                        visitorViewModel.markVisitorExit(visitorId)
+                    }
+                )
             }
         }
     }
@@ -92,12 +98,13 @@ fun EmptyVisitorsState() {
 }
 
 @Composable
-fun VisitorsList(visitors: List<Visitor>, buildings: List<Building>) {
+fun VisitorsList(visitors: List<Visitor>, buildings: List<Building>, onMarkExit: (Long) -> Unit) {
     LazyColumn(modifier = Modifier.padding(16.dp)) {
         items(visitors) { visitor ->
             VisitorItem(
                 visitor = visitor,
-                buildingName = buildings.find { it.id == visitor.buildingId }?.name ?: "Edificio desconocido"
+                buildingName = buildings.find { it.id == visitor.buildingId }?.name ?: "Edificio desconocido",
+                onMarkExit = onMarkExit
             )
         }
     }

@@ -35,7 +35,7 @@ fun BuildingDetailScreen(
     onBackClick: () -> Unit = {}
 ) {
     val allVisitors by visitorViewModel.visitors.collectAsState()
-    var showDialog by remember { mutableStateOf(false) }
+    var showAddVisitorDialog by remember { mutableStateOf(false) }
     
     // Filter visitors for this specific building
     val buildingVisitors = allVisitors.filter { it.buildingId == building.id }
@@ -60,19 +60,20 @@ fun BuildingDetailScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showDialog = true }) {
+            FloatingActionButton(onClick = { showAddVisitorDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir Visitante")
             }
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
-            if (showDialog) {
+            if (showAddVisitorDialog) {
                 AddVisitorDialog(
                     buildings = listOf(building), // Only show this building as option
-                    onDismiss = { showDialog = false },
+                    preselectedBuildingId = building.id, // Preseleccionar edificio actual
+                    onDismiss = { showAddVisitorDialog = false },
                     onConfirm = { visitor ->
                         visitorViewModel.addVisitor(visitor)
-                        showDialog = false
+                        showAddVisitorDialog = false
                     }
                 )
             }
@@ -134,7 +135,10 @@ fun BuildingDetailScreen(
                     items(buildingVisitors) { visitor ->
                         VisitorItem(
                             visitor = visitor,
-                            buildingName = building.name
+                            buildingName = building.name,
+                            onMarkExit = { visitorId ->
+                                visitorViewModel.markVisitorExit(visitorId)
+                            }
                         )
                     }
                 }

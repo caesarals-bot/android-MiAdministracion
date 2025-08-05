@@ -6,6 +6,7 @@ data class Visitor(
     val name: String,
     val lastName: String,
     val buildingId: Long,
+    val department: String, // Departamento/casa destino
     val entryDate: String, // Using String for simplicity, can be improved later
     val exitDate: String? = null
 )
