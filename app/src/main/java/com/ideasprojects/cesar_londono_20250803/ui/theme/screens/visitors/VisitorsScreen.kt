@@ -23,6 +23,7 @@ import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
 import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.BuildingViewModel
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.AddVisitorDialog
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +35,10 @@ fun VisitorsScreen(
     val visitors by visitorViewModel.visitors.collectAsState()
     val buildings by buildingViewModel.buildings.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
+    
+    // Snackbar state for confirmation messages
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     // Load visitors when screen is displayed
     LaunchedEffect(Unit) {
@@ -58,6 +63,9 @@ fun VisitorsScreen(
             FloatingActionButton(onClick = { showDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir Visitante")
             }
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
@@ -68,6 +76,13 @@ fun VisitorsScreen(
                     onConfirm = { visitor ->
                         visitorViewModel.addVisitor(visitor)
                         showDialog = false
+                        // Show confirmation message
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = "✅ Visitante ${visitor.name} ${visitor.lastName} registrado exitosamente",
+                                withDismissAction = true
+                            )
+                        }
                     }
                 )
             }
@@ -80,6 +95,13 @@ fun VisitorsScreen(
                     buildings = buildings,
                     onMarkExit = { visitorId ->
                         visitorViewModel.markVisitorExit(visitorId)
+                        // Show exit confirmation
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = "✅ Salida registrada exitosamente",
+                                withDismissAction = true
+                            )
+                        }
                     }
                 )
             }

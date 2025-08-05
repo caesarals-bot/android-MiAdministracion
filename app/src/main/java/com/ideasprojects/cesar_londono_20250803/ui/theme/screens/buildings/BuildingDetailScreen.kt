@@ -14,6 +14,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -23,9 +28,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ideasprojects.cesar_londono_20250803.data.model.Building
 import com.ideasprojects.cesar_londono_20250803.data.model.Visitor
 import com.ideasprojects.cesar_londono_20250803.ui.theme.Cesar_londono_20250803Theme
-import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
-import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.AddVisitorDialog
+import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
+import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +42,10 @@ fun BuildingDetailScreen(
 ) {
     val allVisitors by visitorViewModel.visitors.collectAsState()
     var showAddVisitorDialog by remember { mutableStateOf(false) }
+    
+    // Snackbar state for confirmation messages
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     
     // Filter visitors for this specific building
     val buildingVisitors = allVisitors.filter { it.buildingId == building.id }
@@ -63,6 +73,9 @@ fun BuildingDetailScreen(
             FloatingActionButton(onClick = { showAddVisitorDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir Visitante")
             }
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
@@ -74,6 +87,13 @@ fun BuildingDetailScreen(
                     onConfirm = { visitor ->
                         visitorViewModel.addVisitor(visitor)
                         showAddVisitorDialog = false
+                        // Show confirmation message
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = "✅ Visitante ${visitor.name} ${visitor.lastName} registrado en ${building.name}",
+                                withDismissAction = true
+                            )
+                        }
                     }
                 )
             }
@@ -138,6 +158,13 @@ fun BuildingDetailScreen(
                             buildingName = building.name,
                             onMarkExit = { visitorId ->
                                 visitorViewModel.markVisitorExit(visitorId)
+                                // Show exit confirmation
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        message = "✅ Salida registrada exitosamente",
+                                        withDismissAction = true
+                                    )
+                                }
                             }
                         )
                     }
