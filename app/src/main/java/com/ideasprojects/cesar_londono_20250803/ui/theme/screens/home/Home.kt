@@ -92,7 +92,10 @@ fun Home(
                         color = feature.color,
                         onClick = { 
                             when (feature.title) {
-                                "Edificios" -> onBuildingsClick()
+                                "Edificios" -> {
+                                    println("DEBUG: Click en Edificios detectado")
+                                    onBuildingsClick()
+                                }
                                 // Handle other feature clicks here
                                 else -> {}
                             }
