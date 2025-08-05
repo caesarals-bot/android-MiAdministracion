@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.collectAsState
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,7 @@ import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.compon
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
 import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.BuildingViewModel
 import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
+import com.ideasprojects.cesar_londono_20250803.utils.VisitorExportUtils
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +54,7 @@ fun BuildingDetailScreen(
     // Snackbar state for confirmation messages
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     
     // Filter visitors for this specific building
     val buildingVisitors = allVisitors.filter { it.buildingId == building.id }
@@ -70,6 +74,16 @@ fun BuildingDetailScreen(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Volver"
                         )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        VisitorExportUtils.shareBuildingData(context, building, buildingVisitors)
+                        scope.launch {
+                            snackbarHostState.showSnackbar("📤 Compartiendo reporte de ${building.name}...")
+                        }
+                    }) {
+                        Icon(Icons.Default.Share, contentDescription = "Compartir")
                     }
                 }
             )
