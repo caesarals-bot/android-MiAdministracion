@@ -1,0 +1,112 @@
+package com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ideasprojects.cesar_londono_20250803.data.model.Visitor
+import com.ideasprojects.cesar_londono_20250803.data.model.Building
+import com.ideasprojects.cesar_londono_20250803.ui.theme.Cesar_londono_20250803Theme
+import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
+import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.BuildingViewModel
+import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
+import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.AddVisitorDialog
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VisitorsScreen(
+    visitorViewModel: VisitorViewModel = viewModel(),
+    buildingViewModel: BuildingViewModel = viewModel(),
+    onBackClick: () -> Unit = {}
+) {
+    val visitors by visitorViewModel.visitors.collectAsState()
+    val buildings by buildingViewModel.buildings.collectAsState()
+    var showDialog by remember { mutableStateOf(false) }
+
+    // Load visitors when screen is displayed
+    LaunchedEffect(Unit) {
+        visitorViewModel.loadVisitors()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Visitantes") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Volver"
+                        )
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showDialog = true }) {
+                Icon(Icons.Default.Add, contentDescription = "Añadir Visitante")
+            }
+        }
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding)) {
+            if (showDialog) {
+                AddVisitorDialog(
+                    buildings = buildings,
+                    onDismiss = { showDialog = false },
+                    onConfirm = { visitor ->
+                        visitorViewModel.addVisitor(visitor)
+                        showDialog = false
+                    }
+                )
+            }
+
+            if (visitors.isEmpty()) {
+                EmptyVisitorsState()
+            } else {
+                VisitorsList(visitors = visitors, buildings = buildings)
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyVisitorsState() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("No hay visitantes registrados. Agrega uno.")
+    }
+}
+
+@Composable
+fun VisitorsList(visitors: List<Visitor>, buildings: List<Building>) {
+    LazyColumn(modifier = Modifier.padding(16.dp)) {
+        items(visitors) { visitor ->
+            VisitorItem(
+                visitor = visitor,
+                buildingName = buildings.find { it.id == visitor.buildingId }?.name ?: "Edificio desconocido"
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun VisitorsScreenPreview() {
+    Cesar_londono_20250803Theme {
+        VisitorsScreen()
+    }
+}

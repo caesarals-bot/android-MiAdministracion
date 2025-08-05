@@ -39,7 +39,8 @@ data class Feature(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Home(
-    onBuildingsClick: () -> Unit = {}
+    onBuildingsClick: () -> Unit = {},
+    onVisitorsClick: () -> Unit = {}
 ) {
     val features = listOf(
         Feature("Residentes", "👥", MaterialTheme.colorScheme.primary),
@@ -93,8 +94,10 @@ fun Home(
                         onClick = { 
                             when (feature.title) {
                                 "Edificios" -> {
-                                    println("DEBUG: Click en Edificios detectado")
                                     onBuildingsClick()
+                                }
+                                "Residentes" -> {
+                                    onVisitorsClick()
                                 }
                                 // Handle other feature clicks here
                                 else -> {}

@@ -26,7 +26,8 @@ import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.buildings.compo
 @Composable
 fun BuildingsScreen(
     buildingViewModel: BuildingViewModel = viewModel(),
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onBuildingClick: (Building) -> Unit = {}
 ) {
     val buildings by buildingViewModel.buildings.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
@@ -65,7 +66,7 @@ fun BuildingsScreen(
             if (buildings.isEmpty()) {
                 EmptyBuildingsState()
             } else {
-                BuildingsList(buildings = buildings)
+                BuildingsList(buildings = buildings, onBuildingClick = onBuildingClick)
             }
         }
     }
@@ -82,10 +83,13 @@ fun EmptyBuildingsState() {
 }
 
 @Composable
-fun BuildingsList(buildings: List<com.ideasprojects.cesar_londono_20250803.data.model.Building>) {
+fun BuildingsList(buildings: List<Building>, onBuildingClick: (Building) -> Unit) {
     LazyColumn(modifier = Modifier.padding(16.dp)) {
         items(buildings) { building ->
-            BuildingItem(building = building)
+            BuildingItem(
+                building = building,
+                onClick = { onBuildingClick(building) }
+            )
         }
     }
 }
