@@ -26,7 +26,8 @@ import com.ideasprojects.cesar_londono_20250803.ui.theme.Cesar_londono_20250803T
 fun VisitorItem(
     visitor: Visitor,
     buildingName: String,
-    onMarkExit: (Long) -> Unit = {}
+    onMarkExit: (Long) -> Unit = {},
+    onEditExit: (Long, String?) -> Unit = {}
 ) {
     Card(
         modifier = Modifier
@@ -68,7 +69,7 @@ fun VisitorItem(
                     )
                 }
                 
-                // Status and exit button
+                // Status and buttons
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = if (visitor.exitDate != null) "Salió" else "En visita",
@@ -79,8 +80,10 @@ fun VisitorItem(
                             MaterialTheme.colorScheme.primary
                     )
                     
+                    Spacer(modifier = Modifier.height(4.dp))
+                    
                     if (visitor.exitDate == null) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        // Show "Mark Exit" button for active visitors
                         Button(
                             onClick = { onMarkExit(visitor.id) },
                             colors = ButtonDefaults.buttonColors(
@@ -90,6 +93,20 @@ fun VisitorItem(
                         ) {
                             Text(
                                 text = "Marcar Salida",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    } else {
+                        // Show "Edit Exit" button for visitors who already left
+                        Button(
+                            onClick = { onEditExit(visitor.id, visitor.exitDate) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary
+                            ),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text(
+                                text = "Editar Salida",
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -136,7 +153,8 @@ fun VisitorItemPreview() {
                     department = "Departamento 1"
                 ),
                 buildingName = "Torres del Parque",
-                onMarkExit = {}
+                onMarkExit = {},
+                onEditExit = { _, _ -> }
             )
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -153,7 +171,8 @@ fun VisitorItemPreview() {
                     department = "Departamento 2"
                 ),
                 buildingName = "Condominio Las Brisas",
-                onMarkExit = {}
+                onMarkExit = {},
+                onEditExit = { _, _ -> }
             )
         }
     }

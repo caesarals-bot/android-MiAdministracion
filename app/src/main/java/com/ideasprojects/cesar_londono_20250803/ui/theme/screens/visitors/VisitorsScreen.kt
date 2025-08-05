@@ -23,6 +23,7 @@ import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
 import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.BuildingViewModel
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.AddVisitorDialog
+import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.EditExitTimeDialog
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +36,8 @@ fun VisitorsScreen(
     val visitors by visitorViewModel.visitors.collectAsState()
     val buildings by buildingViewModel.buildings.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
+    var showEditExitDialog by remember { mutableStateOf(false) }
+    var selectedVisitorForEdit by remember { mutableStateOf<Pair<Long, String?>?>(null) }
     
     // Snackbar state for confirmation messages
     val snackbarHostState = remember { SnackbarHostState() }
@@ -87,6 +90,30 @@ fun VisitorsScreen(
                 )
             }
 
+            if (showEditExitDialog) {
+                EditExitTimeDialog(
+                    currentExitTime = selectedVisitorForEdit?.second,
+                    onDismiss = { 
+                        showEditExitDialog = false
+                        selectedVisitorForEdit = null
+                    },
+                    onConfirm = { exitTime ->
+                        selectedVisitorForEdit?.let { (visitorId, _) ->
+                            visitorViewModel.updateVisitorExitTimeManual(visitorId, exitTime)
+                            showEditExitDialog = false
+                            selectedVisitorForEdit = null
+                            // Show confirmation message
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    message = "✅ Hora de salida actualizada exitosamente",
+                                    withDismissAction = true
+                                )
+                            }
+                        }
+                    }
+                )
+            }
+
             if (visitors.isEmpty()) {
                 EmptyVisitorsState()
             } else {
@@ -102,6 +129,10 @@ fun VisitorsScreen(
                                 withDismissAction = true
                             )
                         }
+                    },
+                    onEditExit = { visitorId, exitTime ->
+                        selectedVisitorForEdit = Pair(visitorId, exitTime)
+                        showEditExitDialog = true
                     }
                 )
             }
@@ -120,13 +151,14 @@ fun EmptyVisitorsState() {
 }
 
 @Composable
-fun VisitorsList(visitors: List<Visitor>, buildings: List<Building>, onMarkExit: (Long) -> Unit) {
+fun VisitorsList(visitors: List<Visitor>, buildings: List<Building>, onMarkExit: (Long) -> Unit, onEditExit: (Long, String?) -> Unit) {
     LazyColumn(modifier = Modifier.padding(16.dp)) {
         items(visitors) { visitor ->
             VisitorItem(
                 visitor = visitor,
                 buildingName = buildings.find { it.id == visitor.buildingId }?.name ?: "Edificio desconocido",
-                onMarkExit = onMarkExit
+                onMarkExit = onMarkExit,
+                onEditExit = onEditExit
             )
         }
     }

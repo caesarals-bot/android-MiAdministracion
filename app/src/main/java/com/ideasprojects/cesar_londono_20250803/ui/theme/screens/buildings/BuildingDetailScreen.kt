@@ -29,7 +29,9 @@ import com.ideasprojects.cesar_londono_20250803.data.model.Building
 import com.ideasprojects.cesar_londono_20250803.data.model.Visitor
 import com.ideasprojects.cesar_londono_20250803.ui.theme.Cesar_londono_20250803Theme
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.AddVisitorDialog
+import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.EditExitTimeDialog
 import com.ideasprojects.cesar_londono_20250803.ui.theme.screens.visitors.components.VisitorItem
+import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.BuildingViewModel
 import com.ideasprojects.cesar_londono_20250803.ui.viewmodel.VisitorViewModel
 import kotlinx.coroutines.launch
 
@@ -38,10 +40,13 @@ import kotlinx.coroutines.launch
 fun BuildingDetailScreen(
     building: Building,
     visitorViewModel: VisitorViewModel = viewModel(),
+    buildingViewModel: BuildingViewModel = viewModel(),
     onBackClick: () -> Unit = {}
 ) {
     val allVisitors by visitorViewModel.visitors.collectAsState()
     var showAddVisitorDialog by remember { mutableStateOf(false) }
+    var showEditExitDialog by remember { mutableStateOf(false) }
+    var selectedVisitorForEdit by remember { mutableStateOf<Pair<Long, String?>?>(null) }
     
     // Snackbar state for confirmation messages
     val snackbarHostState = remember { SnackbarHostState() }
@@ -93,6 +98,30 @@ fun BuildingDetailScreen(
                                 message = "✅ Visitante ${visitor.name} ${visitor.lastName} registrado en ${building.name}",
                                 withDismissAction = true
                             )
+                        }
+                    }
+                )
+            }
+
+            if (showEditExitDialog) {
+                EditExitTimeDialog(
+                    currentExitTime = selectedVisitorForEdit?.second,
+                    onDismiss = { 
+                        showEditExitDialog = false
+                        selectedVisitorForEdit = null
+                    },
+                    onConfirm = { exitTime ->
+                        selectedVisitorForEdit?.let { (visitorId, _) ->
+                            visitorViewModel.updateVisitorExitTimeManual(visitorId, exitTime)
+                            showEditExitDialog = false
+                            selectedVisitorForEdit = null
+                            // Show confirmation message
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    message = "✅ Hora de salida actualizada exitosamente",
+                                    withDismissAction = true
+                                )
+                            }
                         }
                     }
                 )
@@ -165,6 +194,10 @@ fun BuildingDetailScreen(
                                         withDismissAction = true
                                     )
                                 }
+                            },
+                            onEditExit = { visitorId, exitTime ->
+                                selectedVisitorForEdit = Pair(visitorId, exitTime)
+                                showEditExitDialog = true
                             }
                         )
                     }

@@ -39,4 +39,11 @@ class VisitorViewModel(application: Application) : AndroidViewModel(application)
             loadVisitors() // Refresh the list
         }
     }
+
+    fun updateVisitorExitTimeManual(visitorId: Long, exitDateTime: String) {
+        viewModelScope.launch {
+            visitorDao.updateVisitorExitDateManual(visitorId, exitDateTime)
+            loadVisitors() // Refresh the list
+        }
+    }
 }

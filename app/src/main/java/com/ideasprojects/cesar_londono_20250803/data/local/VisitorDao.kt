@@ -77,4 +77,18 @@ class VisitorDao(context: Context) {
         )
         db.close()
     }
+
+    fun updateVisitorExitDateManual(visitorId: Long, exitDate: String) {
+        val db = dbHelper.writableDatabase
+        val values = ContentValues().apply {
+            put(DatabaseHelper.KEY_VISITOR_EXIT_DATE, exitDate)
+        }
+        db.update(
+            DatabaseHelper.TABLE_VISITORS,
+            values,
+            "${DatabaseHelper.KEY_ID} = ?",
+            arrayOf(visitorId.toString())
+        )
+        db.close()
+    }
 }
